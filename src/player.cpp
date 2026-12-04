@@ -764,7 +764,7 @@ PlayerErrors Player::loadMem(
     hash = newHash;
     newSound.get()->soundHash = newHash;
     SoLoud::result result;
-    if (loadIntoMem || __WEB__)
+    if (loadIntoMem)
     {
         newSound.get()->sound = std::make_unique<SoLoud::Wav>();
         newSound.get()->soundType = TYPE_WAV;
@@ -774,7 +774,10 @@ PlayerErrors Player::loadMem(
     {
         newSound.get()->sound = std::make_unique<SoLoud::WavStream>();
         newSound.get()->soundType = TYPE_WAVSTREAM;
-        result = static_cast<SoLoud::WavStream *>(newSound.get()->sound.get())->loadMem(mem, length, false, true);
+        // The stream keeps the compressed bytes and decodes as it plays. The
+        // web binding frees its buffer after this call, so there the stream
+        // keeps a copy; native hands the buffer over.
+        result = static_cast<SoLoud::WavStream *>(newSound.get()->sound.get())->loadMem(mem, length, __WEB__ ? true : false, __WEB__ ? false : true);
     }
 
     PlayerErrors loadError = fromSoLoudError(result);
